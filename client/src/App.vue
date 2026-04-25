@@ -2,18 +2,24 @@
   <div class="app-container">
     <AppHeader />
     <main class="main-content">
-      <router-view />
+      <router-view v-slot="{ Component, route }">
+        <keep-alive :include="cachedViews">
+          <component :is="Component" :key="route.path" />
+        </keep-alive>
+      </router-view>
     </main>
     <el-backtop :right="40" :bottom="40" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useUserStore } from '@/stores/user.store'
 import AppHeader from '@/components/AppHeader.vue'
 
 const userStore = useUserStore()
+
+const cachedViews = ref(['Home', 'Search', 'Favorites'])
 
 onMounted(() => {
   if (userStore.token) {
